@@ -3,14 +3,17 @@ from django.core.validators import MinValueValidator
 from django.db.models import Q
 from django.db import models
 
+from owners.models import Owner
+
+
 class Workspace(models.Model):
     city = models.CharField(max_length=100)
     street = models.CharField(max_length=150)
     street_number = models.CharField(max_length=20) ## char for every number-letter combinations
     postal_code = models.CharField(max_length=10)
-    daily_rate = models.DecimalField(max_digits=5, decimal_places=2,
+    daily_rate = models.DecimalField(max_digits=7, decimal_places=2,
                                      validators=[MinValueValidator(Decimal('0.00'))])
-    deposit = models.DecimalField(max_digits=4, decimal_places=2,
+    deposit = models.DecimalField(max_digits=8, decimal_places=2,default=Decimal("0.00"),
                                   validators=[MinValueValidator(Decimal('0.00'))])
     is_available = models.BooleanField(default=True)
     owner = models.ForeignKey(Owner, on_delete=models.PROTECT, related_name='workspaces')
@@ -18,7 +21,7 @@ class Workspace(models.Model):
 
     class Meta:
         constraints = [
-            models.checkConstraint(
+            models.CheckConstraint(
                 condition=Q(daily_rate__gte=0),
                 name='workspace_daily_rate_nonnegative'
             ),

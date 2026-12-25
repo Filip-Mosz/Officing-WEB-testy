@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'officing.apps.OfficingConfig',
+
+    'officing_web.workspaces',
+    'officing_web.owners'
 ]
 
 MIDDLEWARE = [
