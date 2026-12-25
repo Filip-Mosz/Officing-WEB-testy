@@ -3,7 +3,7 @@ from django.core.validators import MinValueValidator
 from django.db.models import Q
 from django.db import models
 
-from owners.models import Owner
+from officing_web.owners.models import Owner
 
 
 class Workspace(models.Model):

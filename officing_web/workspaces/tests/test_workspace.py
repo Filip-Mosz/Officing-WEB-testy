@@ -2,8 +2,9 @@ from decimal import Decimal
 
 from django.db import IntegrityError, transaction
 from django.test import TestCase
-from workspaces.models import Workspace
-from owners.models import Owner
+from django.core.exceptions import ValidationError
+from officing_web.workspaces.models import Workspace
+from officing_web.owners.models import Owner
 
 
 class WorkspaceTests(TestCase):
@@ -16,7 +17,7 @@ class WorkspaceTests(TestCase):
         self.workspace1 = Workspace(
             city="Gdynia",
             street="Świętojańska",
-            street_number = 54,
+            street_number = '54',
             postal_code="81-393",
             daily_rate=Decimal("200.00"),
             owner= self.owner
@@ -43,8 +44,9 @@ class WorkspaceTests(TestCase):
         self.assertFalse(self.workspace1.is_deleted)
 
     def test_deposit_cannot_be_negative(self): ## checks if error is thrown on negative value of deposit
-        with self.assertRaises(ValueError):
-            self.workspace1.deposit = -1
+        self.workspace1.deposit = -1
+        with self.assertRaises(ValidationError):
+            self.workspace1.full_clean()
 
     def test_workspace_owner_relationship(self): ##checks relation workspace - owner
         self.workspace1.save()
@@ -72,6 +74,8 @@ class WorkspaceTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 workspace.save()
+                from django.db import connection
+                connection.check_constraints()
 
     def test_workspace_soft_delete(self):  ##checks if solt delete works
         self.workspace1.save()
