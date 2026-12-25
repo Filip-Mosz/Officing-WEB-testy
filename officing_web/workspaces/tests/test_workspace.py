@@ -1,0 +1,85 @@
+from decimal import Decimal
+
+from django.db import IntegrityError, transaction
+from django.test import TestCase
+from workspaces.models import Workspace
+from owners.models import Owner
+
+
+class WorkspaceTests(TestCase):
+
+    def setUp(self):
+        self.owner = Owner.objects.create(
+            name="Jan Kowalski"
+        )
+
+        self.workspace1 = Workspace(
+            city="Gdynia",
+            street="Świętojańska",
+            street_number = 54,
+            postal_code="81-393",
+            daily_rate=Decimal("200.00"),
+            owner= self.owner
+            ## deposit=0,           by default
+            ## is_available=True,   by default
+            ## is_deleted=False     by default
+        )
+
+
+    def test_create_workplace(self): ##checks if workspace can be created without issues
+        self.workspace1.save()
+
+        self.assertIsNotNone(self.workspace1.pk)
+        self.assertEqual(self.workspace1.city, "Gdynia")
+        self.assertEqual(self.workspace1.street, "Świętojańska")
+        self.assertEqual(self.workspace1.street_number, "54")
+        self.assertEqual(self.workspace1.postal_code, "81-393")
+        self.assertEqual(self.workspace1.daily_rate, Decimal("200.00"))
+        self.assertEqual(self.workspace1.owner, self.owner)
+
+    def test_workspace_with_default_values(self): ##checks if default values are assigned correctly
+        self.assertEqual(self.workspace1.deposit, Decimal("0.00"))
+        self.assertTrue(self.workspace1.is_available)
+        self.assertFalse(self.workspace1.is_deleted)
+
+    def test_deposit_cannot_be_negative(self): ## checks if error is thrown on negative value of deposit
+        with self.assertRaises(ValueError):
+            self.workspace1.deposit = -1
+
+    def test_workspace_owner_relationship(self): ##checks relation workspace - owner
+        self.workspace1.save()
+
+        # Workspace -> Owner
+        self.assertEqual(self.workspace1.owner, self.owner)
+
+        # Owner -> Workspace
+        self.assertIn(self.workspace1, self.owner.workspaces.all()
+        )
+
+    def test_workspace_cannot_have_nonexistent_owner(self): ##checks if error occurs when workspace owned by nonexistent owner
+        nonexistent_owner = self.owner.pk + 10000
+
+        self.assertFalse(Owner.objects.filter(pk=nonexistent_owner).exists())
+
+        workspace = Workspace(
+            city="Gdynia",
+            street="Wrocławska",
+            street_number="103",
+            postal_code="81-530",
+            daily_rate=Decimal("150.00"),
+            owner_id=nonexistent_owner,
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                workspace.save()
+
+    def test_workspace_soft_delete(self):  ##checks if solt delete works
+        self.workspace1.save()
+
+        self.workspace1.is_deleted = True
+        self.workspace1.save(update_fields=["is_deleted"])
+
+        workspace_from_db = Workspace.objects.get(pk=self.workspace1.pk)
+
+        self.assertTrue(workspace_from_db.is_deleted)
+        self.assertTrue(Workspace.objects.filter(pk=self.workspace1.pk).exists())
