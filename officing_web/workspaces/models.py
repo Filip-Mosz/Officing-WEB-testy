@@ -3,12 +3,6 @@ from django.core.validators import MinValueValidator
 from django.db.models import Q
 from django.db import models
 
-class Owner(models.Model): ## Not ready will require change!!!
-    name = models.CharField(max_length=100)
-
-    def __str__(self):
-        return self.name
-
 class Workspace(models.Model):
     city = models.CharField(max_length=100)
     street = models.CharField(max_length=150)
