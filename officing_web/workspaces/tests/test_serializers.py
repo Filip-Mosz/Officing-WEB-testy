@@ -6,6 +6,8 @@ from officing_web.workspaces.serializers import (
     CreateWorkspaceSerializer,
     UpdateWorkspaceSerializer,
     WorkspaceResponseSerializer,
+    WorkspaceListResponseSerializer,
+    PaginationQuerySerializer,
 )
 from officing_web.workspaces.models import Workspace
 
@@ -157,3 +159,95 @@ class WorkspaceResponseSerializerTests(SimpleTestCase):
 
         self.assertEqual(serializer.data["daily_rate"], "200.00")
         self.assertEqual(serializer.data["deposit"], "0.00")
+
+class PaginationQuerySerializerTests(SimpleTestCase):
+    def test_valid_pagination_parameters(self):
+        serializer = PaginationQuerySerializer(data={
+            "page": 1,
+            "page_size": 10,
+        })
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+
+    def test_page_defaults_to_one(self):
+        serializer = PaginationQuerySerializer(data={})
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data["page"], 1)
+
+    def test_page_size_defaults_to_ten(self):
+        serializer = PaginationQuerySerializer(data={})
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data["page_size"], 10)
+
+    def test_page_size_cannot_be_zero(self):
+        serializer = PaginationQuerySerializer(data={
+            "page": "1",
+            "page_size": "0",
+        })
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("page_size", serializer.errors)
+
+class WorkspaceListResponseSerializerTests(SimpleTestCase):
+
+    def setUp(self):
+        self.workspace =Workspace(
+            id=1,
+            city="Gdynia",
+            street="Świętojańska",
+            street_number="54",
+            postal_code="81-393",
+            daily_rate=Decimal("200.00"),
+            deposit=Decimal("0.00"),
+            is_available=True,
+        )
+
+        self.valid_data = {
+            "workspaces": [self.workspace],
+            "page": 1,
+            "page_size": 10,
+            "total_results": 25,
+            "has_next": True,
+        }
+
+    def test_response_contains_expected_fields(self):
+        serializer = WorkspaceListResponseSerializer(instance=self.valid_data)
+
+        self.assertEqual(
+            set(serializer.data.keys()),
+            {
+                "workspaces",
+                "page",
+                "page_size",
+                "total_results",
+                "has_next",
+            }
+        )
+
+    def test_response_contains_workspace_list(self):
+        serializer = WorkspaceListResponseSerializer(instance=self.valid_data)
+
+        self.assertEqual(len(serializer.data["workspaces"]), 1)
+        self.assertEqual(serializer.data["workspaces"][0]["id"], 1)
+
+    def test_response_contains_pagination_metadata(self):
+        serializer = WorkspaceListResponseSerializer(instance=self.valid_data)
+
+        self.assertEqual(serializer.data["page"], 1)
+        self.assertEqual(serializer.data["page_size"], 10)
+        self.assertEqual(serializer.data["total_results"], 25)
+        self.assertTrue(serializer.data["has_next"])
+
+    def test_empty_workspace_list_is_supported(self):
+        data = self.valid_data.copy()
+        data["workspaces"] = []
+        data["total_results"] = 0
+        data["has_next"] = False
+
+        serializer = WorkspaceListResponseSerializer(instance=data)
+
+        self.assertEqual(serializer.data["workspaces"], [])
+        self.assertEqual(serializer.data["total_results"], 0)
+        self.assertFalse(serializer.data["has_next"])
