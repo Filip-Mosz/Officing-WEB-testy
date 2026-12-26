@@ -22,7 +22,7 @@ class Workspace(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=Q(daily_rate__gte=0),
+                condition=Q(daily_rate__gt=0),
                 name='workspace_daily_rate_positive'
             ),
             models.CheckConstraint(
