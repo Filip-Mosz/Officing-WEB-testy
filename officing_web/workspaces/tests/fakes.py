@@ -69,15 +69,14 @@ class FakeWorkspaceRepository:
         workspace.is_deleted = False
         workspace.pk = self.next_id
 
-        self.next_id += +1
+        self.next_id += 1
         self.workspaces.append(workspace)
 
         return workspace
 
-    def update(self, workspace_id, data: dict):
-        workspace = self.get_by_id(workspace_id)
+    def update(self, workspace: Workspace, data: dict):
 
-        if workspace is None:
+        if workspace not in self.workspaces or workspace.is_deleted:
             return None
 
         invalid_fields = (

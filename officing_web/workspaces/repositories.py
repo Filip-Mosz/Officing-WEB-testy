@@ -95,10 +95,9 @@ class DjangoWorkspaceRepository:
         workspace.save()
         return workspace
 
-    def update(self, workspace_id: int, data: dict):
-        workspace = self.get_by_id(workspace_id)
+    def update(self, workspace: Workspace, data: dict):
 
-        if workspace is None:
+        if workspace.pk is None or workspace.is_deleted:
             return None
 
         invalid_fields = set(data.keys()) - self.EDITABLE_FIELDS
