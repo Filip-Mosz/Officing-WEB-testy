@@ -131,3 +131,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": (
+        "officing_web.workspaces.api_exceptions.custom_exception_handler"
+    ),
+}
