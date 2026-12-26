@@ -190,6 +190,23 @@ class PaginationQuerySerializerTests(SimpleTestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("page_size", serializer.errors)
 
+    def test_page_size_cannot_exceed_one_hundred(self):
+        serializer = PaginationQuerySerializer(data={
+            "page": "1",
+            "page_size": "101",
+        })
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("page_size", serializer.errors)
+
+    def test_page_size_can_be_one_hundred(self):
+        serializer = PaginationQuerySerializer(data={
+            "page": "1",
+            "page_size": "100",
+        })
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+
 class WorkspaceListResponseSerializerTests(SimpleTestCase):
 
     def setUp(self):

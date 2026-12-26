@@ -66,3 +66,24 @@ class WorkspaceResponseSerializer(serializers.Serializer):
             f"{workspace.street} {workspace.street_number}, "
             f"{workspace.postal_code}"
         )
+
+class PaginationQuerySerializer(serializers.Serializer):
+    page = serializers.IntegerField(
+        min_value=1,
+        required=False,
+        default=1,
+    )
+
+    page_size = serializers.IntegerField(
+        min_value=1,
+        max_value=100,
+        required=False,
+        default=10,
+    )
+
+class WorkspaceListResponseSerializer(serializers.Serializer):
+    workspaces = WorkspaceResponseSerializer(many=True)
+    page = serializers.IntegerField()
+    page_size = serializers.IntegerField()
+    total_results = serializers.IntegerField()
+    has_next = serializers.BooleanField()
