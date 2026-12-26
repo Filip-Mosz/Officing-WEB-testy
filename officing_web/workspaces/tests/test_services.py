@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import SimpleTestCase
+from django.test import TestCase
 
 from officing_web.owners.models import Owner
 from officing_web.workspaces.models import Workspace
@@ -13,7 +13,7 @@ from officing_web.workspaces.exceptions import (
     WorkspaceUnavailableError,
 )
 
-class WorkspaceServiceTest(SimpleTestCase):
+class WorkspaceServiceTest(TestCase):
 
     def setUp(self):
         self.owner = Owner(id=1, name="Johann Hewelcke")
@@ -45,6 +45,10 @@ class WorkspaceServiceTest(SimpleTestCase):
             "deposit": Decimal("30.00"),
             "owner": self.owner,
         }
+        #debug
+        print("Workspace ID:", self.workspace.id)
+        print("Repository workspaces:", self.repository.workspaces)
+        print("Found workspace:", self.repository.get_by_id(1))
 
     # CREATE
     def test_admin_can_create_workspace(self):

@@ -142,7 +142,7 @@ class WorkspaceRepositoryTests(TestCase):
 
     def test_update_changes_active_workspace(self):
         result = self.repository.update(
-            self.workspace1.id,
+            self.workspace1,
             {"daily_rate": Decimal("250.00")},
         )
 
@@ -150,7 +150,7 @@ class WorkspaceRepositoryTests(TestCase):
 
     def test_update_returns_none_for_deleted_workspace(self):
         result = self.repository.update(
-            self.deleted_workspace.id,
+            self.deleted_workspace,
             {"daily_rate": Decimal("250.00")}
         )
 
