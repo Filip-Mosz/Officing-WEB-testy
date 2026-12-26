@@ -12,7 +12,7 @@ class Workspace(models.Model):
     street_number = models.CharField(max_length=20) ## char for every number-letter combinations
     postal_code = models.CharField(max_length=10)
     daily_rate = models.DecimalField(max_digits=7, decimal_places=2,
-                                     validators=[MinValueValidator(Decimal('0.00'))])
+                                     validators=[MinValueValidator(Decimal('0.01'))])
     deposit = models.DecimalField(max_digits=8, decimal_places=2,default=Decimal("0.00"),
                                   validators=[MinValueValidator(Decimal('0.00'))])
     is_available = models.BooleanField(default=True)
@@ -23,7 +23,7 @@ class Workspace(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=Q(daily_rate__gte=0),
-                name='workspace_daily_rate_nonnegative'
+                name='workspace_daily_rate_positive'
             ),
             models.CheckConstraint(
                 condition=Q(deposit__gte=0),
