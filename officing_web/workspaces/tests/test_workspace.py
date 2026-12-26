@@ -58,6 +58,21 @@ class WorkspaceTests(TestCase):
         self.assertIn(self.workspace1, self.owner.workspaces.all()
         )
 
+    def test_database_rejects_zero_daily_rate(self):
+        workspace = Workspace(
+            city="Gdynia",
+            street="Świętojańska",
+            street_number="54",
+            postal_code="81-393",
+            daily_rate=Decimal("0.00"),
+            deposit=Decimal("0.00"),
+            owner=self.owner,
+        )
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                workspace.save()
+
     def test_workspace_cannot_have_nonexistent_owner(self): ##checks if error occurs when workspace owned by nonexistent owner
         nonexistent_owner = self.owner.pk + 10000
 
@@ -87,3 +102,17 @@ class WorkspaceTests(TestCase):
 
         self.assertTrue(workspace_from_db.is_deleted)
         self.assertTrue(Workspace.objects.filter(pk=self.workspace1.pk).exists())
+
+    def test_daily_rate_must_be_greater_than_zero(self):
+        workspace = Workspace(
+            city="Gdynia",
+            street="Świętojańska",
+            street_number="54",
+            postal_code="81-393",
+            daily_rate=Decimal("0.00"),
+            deposit=Decimal("0.00"),
+            owner=self.owner,
+        )
+
+        with self.assertRaises(ValidationError):
+            workspace.full_clean()
