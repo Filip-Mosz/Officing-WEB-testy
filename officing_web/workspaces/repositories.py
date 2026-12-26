@@ -72,18 +72,21 @@ class DjangoWorkspaceRepository:
         )
 
     def find_by_address(self, city: str, street: str, street_number: str, postal_code: str):
-        return (
-            Workspace.objects
-            .filter(
-                is_deleted=False,
-                city__iexact=city,
-                street__iexact=street,
-                street_number__iexact=street_number,
-                postal_code__iexact=postal_code,
-            )
-            .order_by("id")
-            .first()
-        )
+        def normalize(value):
+            return value.casefold()
+
+        for workspace in self.get_all():
+            if (
+                    normalize(workspace.city) == normalize(city)
+                    and normalize(workspace.street) == normalize(street)
+                    and normalize(workspace.street_number)
+                    == normalize(street_number)
+                    and normalize(workspace.postal_code)
+                    == normalize(postal_code)
+            ):
+                return workspace
+
+        return None
 
     def create(self, data: dict):
         workspace = Workspace(**data)

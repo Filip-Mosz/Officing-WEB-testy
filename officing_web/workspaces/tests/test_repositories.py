@@ -78,7 +78,7 @@ class WorkspaceRepositoryTests(TestCase):
         self.assertIsNone(result)
 
     def test_getbyid_returns_none_for_deleted_workspace(self):
-        result = self.repository.getbyid(self.deleted_workspace.id)
+        result = self.repository.get_by_id(self.deleted_workspace.id)
 
         self.assertIsNone(result)
 
@@ -103,7 +103,7 @@ class WorkspaceRepositoryTests(TestCase):
         self.assertIsNone(result)
 
     def test_paginate_returns_correct_second_page(self):
-        for number in range(21):
+        for number in range(22):
             Workspace.objects.create(
                 city="Gdynia",
                 street=f"Testowa {number}",
@@ -119,10 +119,10 @@ class WorkspaceRepositoryTests(TestCase):
         self.assertEqual(len(result.items), 10)
         self.assertEqual(result.page, 2)
         self.assertEqual(result.page_size, 10)
-        self.assertEqual(result.total_items, 24)
+        self.assertEqual(result.total_items, 25)
         self.assertEqual(result.total_pages, 3)
         self.assertTrue(result.has_previous)
-        self.assertFalse(result.has_next)
+        self.assertTrue(result.has_next)
 
     def test_create_saves_workspace(self):
         data = {
@@ -143,7 +143,7 @@ class WorkspaceRepositoryTests(TestCase):
     def test_update_changes_active_workspace(self):
         result = self.repository.update(
             self.workspace1.id,
-            {"daily_reate": Decimal("250.00")},
+            {"daily_rate": Decimal("250.00")},
         )
 
         self.assertEqual(result.daily_rate, Decimal("250.00"))
