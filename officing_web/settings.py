@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'officing.apps.OfficingConfig',
 
+    'rest_framework',
     'officing_web.workspaces',
     'officing_web.owners'
 ]
