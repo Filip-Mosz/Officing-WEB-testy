@@ -105,7 +105,7 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_get_empty_workspaces_list(self):
-        Workspace.objects.all().delete()
+        Workspace.objects.update(is_deleted=True)
 
         response = self.client.get("/api/workspaces/")
 
