@@ -37,9 +37,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'officing.apps.OfficingConfig',
 
     'rest_framework',
+
     "officing.apps.OfficingConfig",
     'officing_web.workspaces',
     'officing_web.owners'

@@ -2,6 +2,8 @@ from math import ceil
 
 from officing_web.workspaces.models import Workspace
 from officing_web.workspaces.repositories import PageResult
+from officing_web.owners.models import Owner
+
 
 class FakeWorkspaceRepository:
     EDITABLE_FIELDS = {
@@ -122,3 +124,10 @@ class FakeWorkspaceRepository:
             has_next=page < total_pages,
             has_previous=page > 1,
         )
+
+    def get_owner_by_id(self, owner_id: int):
+        for workspace in self.workspaces:
+            if workspace.owner.id == owner_id:
+                return workspace.owner
+
+        return None

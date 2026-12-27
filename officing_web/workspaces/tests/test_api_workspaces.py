@@ -19,7 +19,7 @@ class WorkspaceAPITests(TestCase):
             street_number="10",
             postal_code="81-391",
             daily_rate=Decimal("100.00"),
-            deposit=Decimal("200.00"),
+            deposit=Decimal("20.00"),
             is_available=True,
             owner=self.owner,
         )
@@ -30,7 +30,7 @@ class WorkspaceAPITests(TestCase):
             street_number="20",
             postal_code="81-353",
             daily_rate=Decimal("150.00"),
-            deposit=Decimal("100.00"),
+            deposit=Decimal("10.00"),
             is_available=True,
             owner=self.owner,
         )
@@ -120,10 +120,7 @@ class WorkspaceAPITests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["id"], self.workspace1.id)
-        self.assertEqual(
-            response.data["daily_rate"],
-            "100.00",
-        )
+        self.assertEqual(response.data["daily_rate"],"100.00",)
 
     def test_get_nonexistent_workspace_returns_404(self):
         response = self.client.get("/api/workspaces/99999/")
@@ -131,9 +128,7 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_get_deleted_workspace_returns_404(self):
-        response = self.client.get(
-            f"/api/workspaces/{self.deleted_workspace.id}/"
-        )
+        response = self.client.get( f"/api/workspaces/{self.deleted_workspace.id}/")
 
         self.assertEqual(response.status_code, 404)
 
@@ -145,7 +140,7 @@ class WorkspaceAPITests(TestCase):
             "street_number":"5",
             "postal_code":"21-100",
             "daily_rate": "120.00",
-            "deposit": "200.00",
+            "deposit": "20.00",
             "owner_id": self.owner.id,
         }
 
@@ -369,9 +364,7 @@ class WorkspaceAPITests(TestCase):
 
 #delete, but softly
     def test_admin_can_delete_workspace(self):
-        response = self.client.delete(
-            f"/api/workspaces/{self.workspace1.id}/?role=admin"
-        )
+        response = self.client.delete( f"/api/workspaces/{self.workspace1.id}/?role=admin")
 
         self.assertEqual(response.status_code, 204)
 
@@ -380,16 +373,12 @@ class WorkspaceAPITests(TestCase):
         self.assertTrue(self.workspace1.is_deleted)
 
     def test_moderator_can_delete_workspace(self):
-        response = self.client.delete(
-            f"/api/workspaces/{self.workspace1.id}/?role=moderator"
-        )
+        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/?role=moderator")
 
         self.assertEqual(response.status_code, 204)
 
     def test_user_cannot_delete_workspace(self):
-        response = self.client.delete(
-            f"/api/workspaces/{self.workspace1.id}/?role=user"
-        )
+        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/?role=user")
 
         self.assertEqual(response.status_code, 403)
 
@@ -397,26 +386,18 @@ class WorkspaceAPITests(TestCase):
         self.workspace1.is_available = False
         self.workspace1.save()
 
-        response = self.client.delete(
-            f"/api/workspaces/{self.workspace1.id}/?role=admin"
-        )
+        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/?role=admin")
 
         self.assertEqual(response.status_code, 409)
 
     def test_delete_nonexistent_workspace_returns_404(self):
-        response = self.client.delete(
-            "/api/workspaces/99999/?role=admin"
-        )
+        response = self.client.delete("/api/workspaces/99999/?role=admin")
 
         self.assertEqual(response.status_code, 404)
 
     def test_deleted_workspace_is_not_physically_removed(self):
         workspace_id = self.workspace1.id
 
-        self.client.delete(
-            f"/api/workspaces/{workspace_id}/?role=admin"
-        )
+        self.client.delete(f"/api/workspaces/{workspace_id}/?role=admin")
 
-        self.assertTrue(
-            Workspace.objects.filter(id=workspace_id).exists()
-        )
+        self.assertTrue(Workspace.objects.filter(id=workspace_id).exists())

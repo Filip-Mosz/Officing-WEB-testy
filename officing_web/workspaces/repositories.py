@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 
 from officing_web.workspaces.models import Workspace
+from officing_web.owners.models import Owner
+
 
 @dataclass
 class PageResult:
@@ -42,6 +44,9 @@ class WorkspaceRepository(Protocol):
         ...
 
     def paginate(self, page: int, page_size: int) -> PageResult:
+        ...
+
+    def get_owner_by_id(self, owner_id: int):
         ...
 
 class DjangoWorkspaceRepository:
@@ -148,3 +153,6 @@ class DjangoWorkspaceRepository:
             has_next=page_object.has_next(),
             has_previous=page_object.has_previous(),
         )
+
+    def get_owner_by_id(self, owner_id: int):
+        return Owner.objects.filter(id=owner_id).first()

@@ -40,6 +40,20 @@ class WorkspaceService:
         if "is_deleted" in data:
             raise WorkspaceValidationError("Cannot create deleted workspace.")
 
+        owner = data.pop("owner", None)
+        owner_id = data.pop("owner_id", None)
+
+        if owner is None:
+            if owner_id is None:
+                raise WorkspaceValidationError("Owner is required.")
+
+            owner = self.repository.get_owner_by_id(owner_id)
+
+        if owner is None:
+            raise WorkspaceValidationError("Owner does not exist.")
+
+        data["owner"] = owner
+
         required_fields = {
             "city",
             "street",
