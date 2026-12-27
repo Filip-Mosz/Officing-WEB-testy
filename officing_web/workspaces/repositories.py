@@ -35,7 +35,7 @@ class WorkspaceRepository(Protocol):
     def create(self, data: dict):
         ...
 
-    def update(self, workspace_id: int, data: dict):
+    def update(self, workspace: Workspace, data: dict):
         ...
 
     def soft_delete(self, workspace_id: int) -> bool:

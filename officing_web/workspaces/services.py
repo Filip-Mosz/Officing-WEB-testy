@@ -75,6 +75,9 @@ class WorkspaceService:
            "Workspace cannot be created because of a database constraint"
            ) from err
 
+    def get_paginated_workspaces(self, page, page_size):
+        return self.repository.paginate(page, page_size)
+
     def get_workspaces(self):
         return self.repository.get_all()
 
