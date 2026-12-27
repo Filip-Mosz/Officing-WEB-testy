@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'officing.apps.OfficingConfig',
 
     'rest_framework',
+    "officing.apps.OfficingConfig",
     'officing_web.workspaces',
     'officing_web.owners'
 ]
