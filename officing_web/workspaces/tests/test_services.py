@@ -4,12 +4,11 @@ from django.test import TestCase
 
 from officing_web.owners.models import Owner
 from officing_web.workspaces.models import Workspace
-from officing_web.workspaces.permissions import UserRole
 from officing_web.workspaces.tests.fakes import FakeWorkspaceRepository
 from officing_web.workspaces.services import WorkspaceService
 from officing_web.workspaces.exceptions import (
+    WorkspaceAlreadyExistsError,
     WorkspaceNotFoundError,
-    WorkspacePermissionError,
     WorkspaceUnavailableError,
 )
 
@@ -47,28 +46,14 @@ class WorkspaceServiceTest(TestCase):
         }
 
     # CREATE
-    def test_admin_can_create_workspace(self):
+    def test_create_workspace(self):
         result = self.service.create_workspace(
             self.workspace_data,
-            UserRole.ADMIN,
         )
 
         self.assertIsNotNone(result.id)
         self.assertEqual(result.city, "Gdańsk")
-
-    def test_moderator_cant_create_workspace(self):
-        with self.assertRaises(WorkspacePermissionError):
-            self.service.create_workspace(
-                self.workspace_data,
-                UserRole.MODERATOR,
-            )
-
-    def test_user_cannot_create_workspace(self):
-        with self.assertRaises(WorkspacePermissionError):
-            self.service.create_workspace(
-                self.workspace_data,
-                UserRole.USER,
-            )
+        self.assertEqual(result.owner, self.owner)
 
     def test_create_rejects_duplicate_address(self):
         duplicate_data = {
@@ -86,7 +71,6 @@ class WorkspaceServiceTest(TestCase):
         with self.assertRaises(WorkspaceAlreadyExistsError):
             self.service.create_workspace(
                 duplicate_data,
-                UserRole.ADMIN,
             )
 
     # READ
@@ -106,37 +90,10 @@ class WorkspaceServiceTest(TestCase):
             self.service.get_workspace(99999)
 
     #UPDATE
-    def test_admin_can_update_workspace(self):
-        result = self.service.update_workspace(
-            self.workspace.id,
-            {"daily_rate": Decimal("250.00")},
-            UserRole.ADMIN,
-        )
-
-        self.assertEqual(result.daily_rate, Decimal("250.00"))
-
-    def test_moderator_can_update_workspace(self):
-        result = self.service.update_workspace(
-            self.workspace.id,
-            {"daily_rate": Decimal("250.00")},
-            UserRole.MODERATOR,
-        )
-
-        self.assertEqual(result.daily_rate, Decimal("250.00"))
-
-    def test_user_cannot_update_workspace(self):
-        with self.assertRaises(WorkspacePermissionError):
-            self.service.update_workspace(
-                self.workspace.id,
-                {"daily_rate": Decimal("250.00")},
-                UserRole.USER,
-            )
-
     def test_user_can_change_workspace_availability(self):
         result = self.service.update_workspace(
             self.workspace.id,
             {"is_available": False},
-            UserRole.MODERATOR,
         )
 
         self.assertFalse(result.is_available)
@@ -149,42 +106,23 @@ class WorkspaceServiceTest(TestCase):
             self.service.update_workspace(
                 self.workspace.id,
                 {"daily_rate": Decimal("250.00")},
-                UserRole.ADMIN,
             )
 
         self.assertEqual(self.workspace.daily_rate, old_price)
 
+    def test_update_workspace_changes_daily_rate(self):
+        result = self.service.update_workspace(
+            self.workspace.id,
+            {"daily_rate": Decimal("250.00")},
+        )
+
+        self.assertEqual(result.daily_rate, Decimal("250.00"))
+
     #DELETE
-    def test_admin_can_delete_available_workspace(self):
-        result = self.service.delete_workspace(
-            self.workspace.id,
-            UserRole.ADMIN,
-        )
-
-        self.assertTrue(result)
-        self.assertTrue(self.workspace.is_deleted)
-
-    def test_moderator_can_delete_available_workspace(self):
-        result = self.service.delete_workspace(
-            self.workspace.id,
-            UserRole.MODERATOR,
-        )
-
-        self.assertTrue(result)
-        self.assertTrue(self.workspace.is_deleted)
-
-    def test_user_cannot_delete_workspace(self):
-        with self.assertRaises(WorkspacePermissionError):
-            self.service.delete_workspace(
-                self.workspace.id,
-                UserRole.USER,
-            )
-
     def test_delete_nonexistent_workspace_raises_error(self):
         with self.assertRaises(WorkspaceNotFoundError):
             self.service.delete_workspace(
                 99999,
-                UserRole.ADMIN,
             )
 
     def test_delete_unavailable_workspace_raises_error(self):
@@ -193,7 +131,14 @@ class WorkspaceServiceTest(TestCase):
         with self.assertRaises(WorkspaceUnavailableError):
             self.service.delete_workspace(
                 self.workspace.id,
-                UserRole.ADMIN,
             )
 
         self.assertFalse(self.workspace.is_deleted)
+
+    def test_delete_available_workspace(self):
+        result = self.service.delete_workspace(
+            self.workspace.id,
+        )
+
+        self.assertTrue(result)
+        self.assertTrue(self.workspace.is_deleted)

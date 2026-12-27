@@ -8,32 +8,13 @@ from officing_web.workspaces.exceptions import (
     WorkspaceUnavailableError,
     WorkspaceValidationError,
 )
-from officing_web.workspaces.permissions import UserRole
 
 class WorkspaceService:
-
-    CREATE_ROLES = {
-        UserRole.ADMIN,
-    }
-
-    WRITE_ROLES = {
-        UserRole.ADMIN,
-        UserRole.MODERATOR,
-    }
 
     def __init__(self, repository):
         self.repository = repository
 
-    def _check_create_permission(self, user_role):
-        if user_role not in self.CREATE_ROLES:
-            raise WorkspacePermissionError("You do not have permission to create workspaces.")
-
-    def _check_write_permission(self, user_role):
-        if user_role not in self.WRITE_ROLES:
-            raise WorkspacePermissionError("You do not have permission to modify workspaces.")
-
-    def create_workspace(self, data, user_role):
-        self._check_create_permission(user_role)
+    def create_workspace(self, data):
 
         data=dict(data)
 
@@ -103,8 +84,7 @@ class WorkspaceService:
 
         return workspace
 
-    def update_workspace(self, workspace_id, data, user_role):
-        self._check_write_permission(user_role)
+    def update_workspace(self, workspace_id, data):
 
         workspace = self.repository.get_by_id(workspace_id)
 
@@ -146,8 +126,7 @@ class WorkspaceService:
         except ValidationError as err:
             raise WorkspaceValidationError(str(err)) from err
 
-    def delete_workspace(self, workspace_id, user_role):
-        self._check_write_permission(user_role)
+    def delete_workspace(self, workspace_id):
 
         workspace = self.repository.get_by_id(workspace_id)
 

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.test import TestCase
+from django.contrib.auth.models import User, Group
 from rest_framework.test import APIClient
 
 from officing_web.owners.models import Owner
@@ -10,6 +11,31 @@ class WorkspaceAPITests(TestCase):
 
     def setUp(self):
         self.client = APIClient()
+
+        self.admin_group, _ = Group.objects.get_or_create(name="Admin")
+        self.moderator_group, _ = Group.objects.get_or_create(name="Moderator")
+        self.user_group, _ = Group.objects.get_or_create(name="User")
+
+        self.admin = User.objects.create_user(
+            username="admin",
+            password="adminpass123",
+        )
+        self.admin.groups.add(self.admin_group)
+
+        self.moderator = User.objects.create_user(
+            username="moderator",
+            password="modpass123",
+        )
+        self.moderator.groups.add(self.moderator_group)
+
+        self.user = User.objects.create_user(
+            username="user",
+            password="userpass123",
+        )
+        self.user.groups.add(self.user_group)
+
+        #if not specified test are performed as User.
+        self.client.force_login(self.user)
 
         self.owner = Owner.objects.create(name="Tove Jansson")
 
@@ -145,8 +171,10 @@ class WorkspaceAPITests(TestCase):
         }
 
     def test_admin_can_create_workspace(self):
+        self.client.force_login(self.admin)
+
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             self.get_valid_create_data(),
             format="json",
         )
@@ -155,11 +183,13 @@ class WorkspaceAPITests(TestCase):
         self.assertIn("id", response.data)
 
     def test_created_workspace_has_default_values(self):
+        self.client.force_login(self.admin)
+
         data = self.get_valid_create_data()
         data.pop("deposit")
 
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             data,
             format="json",
         )
@@ -173,21 +203,23 @@ class WorkspaceAPITests(TestCase):
 
     def test_user_cannot_create_workspace(self):
         response = self.client.post(
-            "/api/workspaces/?role=user",
+            "/api/workspaces/",
             self.get_valid_create_data(),
             format="json",
         )
 
         self.assertEqual(response.status_code, 403)
 
-    def test_moderator_cannot_create_workspace(self):
+    def test_moderator_can_create_workspace(self):
+        self.client.force_login(self.moderator)
+
         response = self.client.post(
-            "/api/workspaces/?role=moderator",
+            "/api/workspaces/",
             self.get_valid_create_data(),
             format="json",
         )
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 201)
 
     def test_missing_role_cannot_create_workspace(self):
         response = self.client.post(
@@ -199,11 +231,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_invalid_postal_code_returns_400(self):
+        self.client.force_login(self.admin)
         data = self.get_valid_create_data()
         data["postal_code"] = "12345"
 
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             data,
             format="json",
         )
@@ -211,11 +244,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_missing_city_returns_400(self):
+        self.client.force_login(self.admin)
         data = self.get_valid_create_data()
         del data["city"]
 
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             data,
             format="json",
         )
@@ -223,11 +257,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_zero_daily_rate_returns_400(self):
+        self.client.force_login(self.admin)
         data = self.get_valid_create_data()
         data["daily_rate"] = "0.00"
 
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             data,
             format="json",
         )
@@ -235,11 +270,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_negative_deposit_returns_400(self):
+        self.client.force_login(self.admin)
         data = self.get_valid_create_data()
         data["deposit"] = "-10.00"
 
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             data,
             format="json",
         )
@@ -247,11 +283,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_nonexistent_owner_returns_400(self):
+        self.client.force_login(self.admin)
         data = self.get_valid_create_data()
         data["owner_id"] = 99999
 
         response = self.client.post(
-            "/api/workspaces/?role=admin",
+            "/api/workspaces/",
             data,
             format="json",
         )
@@ -261,8 +298,10 @@ class WorkspaceAPITests(TestCase):
 #patch
 
     def test_admin_can_update_workspace(self):
+        self.client.force_login(self.admin)
+
         response = self.client.patch(
-            f"/api/workspaces/{self.workspace1.id}/?role=admin",
+            f"/api/workspaces/{self.workspace1.id}/",
             {
                 "daily_rate": "180.00",
                 "is_available": False,
@@ -281,8 +320,10 @@ class WorkspaceAPITests(TestCase):
         self.assertFalse(self.workspace1.is_available)
 
     def test_moderator_can_update_workspace(self):
+        self.client.force_login(self.moderator)
+
         response = self.client.patch(
-            f"/api/workspaces/{self.workspace1.id}/?role=moderator",
+            f"/api/workspaces/{self.workspace1.id}/",
             {
                 "daily_rate": "180.00",
                 "is_available": True,
@@ -294,7 +335,7 @@ class WorkspaceAPITests(TestCase):
 
     def test_user_cannot_update_workspace(self):
         response = self.client.patch(
-            f"/api/workspaces/{self.workspace1.id}/?role=user",
+            f"/api/workspaces/{self.workspace1.id}/?role=admin",
             {
                 "daily_rate": "180.00",
                 "is_available": True,
@@ -305,8 +346,9 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_missing_daily_rate_returns_400(self):
+        self.client.force_login(self.admin)
         response = self.client.patch(
-            f"/api/workspaces/{self.workspace1.id}/?role=admin",
+            f"/api/workspaces/{self.workspace1.id}/",
             {
                 "is_available": False,
             },
@@ -316,8 +358,9 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_missing_is_available_returns_400(self):
+        self.client.force_login(self.admin)
         response = self.client.patch(
-            f"/api/workspaces/{self.workspace1.id}/?role=admin",
+            f"/api/workspaces/{self.workspace1.id}/",
             {
                 "daily_rate": "180.00",
             },
@@ -327,8 +370,9 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_zero_daily_rate_returns_400_on_update(self):
+        self.client.force_login(self.admin)
         response = self.client.patch(
-            f"/api/workspaces/{self.workspace1.id}/?role=admin",
+            f"/api/workspaces/{self.workspace1.id}/",
             {
                 "daily_rate": "0.00",
                 "is_available": True,
@@ -339,8 +383,9 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_update_nonexistent_workspace_returns_404(self):
+        self.client.force_login(self.admin)
         response = self.client.patch(
-            "/api/workspaces/99999/?role=admin",
+            "/api/workspaces/99999/",
             {
                 "daily_rate": "180.00",
                 "is_available": True,
@@ -351,8 +396,9 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_update_deleted_workspace_returns_404(self):
+        self.client.force_login(self.admin)
         response = self.client.patch(
-            f"/api/workspaces/{self.deleted_workspace.id}/?role=admin",
+            f"/api/workspaces/{self.deleted_workspace.id}/",
             {
                 "daily_rate": "180.00",
                 "is_available": True,
@@ -364,7 +410,9 @@ class WorkspaceAPITests(TestCase):
 
 #delete, but softly
     def test_admin_can_delete_workspace(self):
-        response = self.client.delete( f"/api/workspaces/{self.workspace1.id}/?role=admin")
+        self.client.force_login(self.admin)
+
+        response = self.client.delete( f"/api/workspaces/{self.workspace1.id}/")
 
         self.assertEqual(response.status_code, 204)
 
@@ -372,32 +420,40 @@ class WorkspaceAPITests(TestCase):
 
         self.assertTrue(self.workspace1.is_deleted)
 
-    def test_moderator_can_delete_workspace(self):
-        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/?role=moderator")
+    def test_moderator_cant_delete_workspace(self):
+        self.client.force_login(self.moderator)
 
-        self.assertEqual(response.status_code, 204)
+        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/")
+
+        self.assertEqual(response.status_code, 403)
+
+        self.workspace1.refresh_from_db()
+        self.assertFalse(self.workspace1.is_deleted)
 
     def test_user_cannot_delete_workspace(self):
-        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/?role=user")
+        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/")
 
         self.assertEqual(response.status_code, 403)
 
     def test_delete_unavailable_workspace_returns_409(self):
+        self.client.force_login(self.admin)
         self.workspace1.is_available = False
         self.workspace1.save()
 
-        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/?role=admin")
+        response = self.client.delete(f"/api/workspaces/{self.workspace1.id}/")
 
         self.assertEqual(response.status_code, 409)
 
     def test_delete_nonexistent_workspace_returns_404(self):
-        response = self.client.delete("/api/workspaces/99999/?role=admin")
+        self.client.force_login(self.admin)
+        response = self.client.delete("/api/workspaces/99999/")
 
         self.assertEqual(response.status_code, 404)
 
     def test_deleted_workspace_is_not_physically_removed(self):
+        self.client.force_login(self.admin)
         workspace_id = self.workspace1.id
 
-        self.client.delete(f"/api/workspaces/{workspace_id}/?role=admin")
+        self.client.delete(f"/api/workspaces/{workspace_id}/")
 
         self.assertTrue(Workspace.objects.filter(id=workspace_id).exists())

@@ -1,7 +1,17 @@
-from enum import Enum
+from rest_framework.permissions import BasePermission
 
+class IsAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.groups.filter(name="Admin").exists()
 
-class UserRole(Enum):
-    USER = "user"
-    MODERATOR = "moderator"
-    ADMIN = "admin"
+class CanCreateWorkspace(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.groups.filter(name__in = ["Admin", "Moderator"]).exists()
+
+class CanUpdateWorkspace(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.groups.filter(name__in = ["Admin", "Moderator"]).exists()
+
+class CanDeleteWorkspace(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.groups.filter(name="Admin").exists()
