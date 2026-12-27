@@ -1,6 +1,8 @@
+import logging
+
 from rest_framework import status
+from rest_framework.response import Response
 from rest_framework.views import exception_handler
-from rest_framework.exceptions import APIException
 
 from officing_web.workspaces.exceptions import (
     WorkspaceAlreadyExistsError,
@@ -10,37 +12,70 @@ from officing_web.workspaces.exceptions import (
     WorkspaceValidationError,
 )
 
-class WorkspaceAPIException(APIException):
-    def __init__(self, detail, status_code, code):
-        self.status_code = status_code
-        self.default_code = code
-        super().__init__(detail=detail, code=code)
+logger = logging.getLogger("officing_web")
+
 
 def custom_exception_handler(exc, context):
 
     workspace_errors = {
-        WorkspaceNotFoundError: (status.HTTP_404_NOT_FOUND, "not_found",),
-        WorkspaceValidationError: (status.HTTP_400_BAD_REQUEST, "validation_error",),
-        WorkspacePermissionError: (status.HTTP_403_FORBIDDEN, "permission_denied", ),
-        WorkspaceAlreadyExistsError: (status.HTTP_409_CONFLICT, "already_exists",),
-        WorkspaceUnavailableError: (status.HTTP_409_CONFLICT, "workspace_unavailable",),
+        WorkspaceNotFoundError: (
+            status.HTTP_404_NOT_FOUND,
+            "not_found",
+            "Resource not found.",
+        ),
+        WorkspaceValidationError: (
+            status.HTTP_400_BAD_REQUEST,
+            "validation_error",
+            "Request validation failed.",
+        ),
+        WorkspacePermissionError: (
+            status.HTTP_403_FORBIDDEN,
+            "permission_denied",
+            "Permission denied.",
+        ),
+        WorkspaceAlreadyExistsError: (
+            status.HTTP_409_CONFLICT,
+            "already_exists",
+            "Workspace with this address already exists.",
+        ),
+        WorkspaceUnavailableError: (
+            status.HTTP_409_CONFLICT,
+            "workspace_unavailable",
+            "Workspace is unavailable.",
+        ),
     }
 
-    for exception_class, (status_code, code) in workspace_errors.items():
+    for exception_class, (status_code, code, message) in workspace_errors.items():
         if isinstance(exc, exception_class):
-            exc = WorkspaceAPIException(
-                detail=str(exc),
-                status_code=status_code,
-                code=code,
+            return Response(
+                {
+                    "error": {
+                        "code": code,
+                        "message": message,
+                        "details": str(exc),
+                    }
+                },
+                status=status_code,
             )
-            break
 
     response = exception_handler(exc, context)
 
     if response is None:
-        return None
+        logger.error(
+            "Unexpected API exception occurred.",
+            exc_info=(type(exc), exc, exc.__traceback__),
+        )
 
-    details = response.data
+        return Response(
+            {
+                "error": {
+                    "code": "internal_server_error",
+                    "message": "An unexpected error occurred.",
+                    "details": None,
+                }
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
 
     error_codes = {
         400: "validation_error",
@@ -60,15 +95,12 @@ def custom_exception_handler(exc, context):
 
     response.data = {
         "error": {
-            "code": error_codes.get(
-                response.status_code,
-                "api_error",
-            ),
+            "code": error_codes.get(response.status_code, "api_error"),
             "message": messages.get(
                 response.status_code,
                 "An API error occurred.",
             ),
-            "details": details,
+            "details": response.data,
         }
     }
 
