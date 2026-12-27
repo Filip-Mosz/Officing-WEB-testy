@@ -1,14 +1,15 @@
-from unittest import result
-
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
 from officing_web.workspaces.repositories import DjangoWorkspaceRepository
 from officing_web.workspaces.services import WorkspaceService
-from officing_web.workspaces.permissions import UserRole
-from officing_web.workspaces.exceptions import WorkspacePermissionError
-
+from officing_web.workspaces.permissions import (
+    CanCreateWorkspace,
+    CanUpdateWorkspace,
+    CanDeleteWorkspace,
+)
 from officing_web.workspaces.serializers import (
     CreateWorkspaceSerializer,
     UpdateWorkspaceSerializer,
@@ -20,17 +21,6 @@ from officing_web.workspaces.serializers import (
 def get_workspace_service():
     repository = DjangoWorkspaceRepository()
     return WorkspaceService(repository)
-
-def get_user_role(request):
-    role_value = request.query_params.get("role")
-
-    if not role_value:
-        raise WorkspacePermissionError("Role parameter is required")
-
-    try:
-        return UserRole(role_value.lower())
-    except ValueError:
-        raise WorkspacePermissionError("Invalid user role")
 
 class WorkspaceListCreateView(APIView):
 
@@ -58,15 +48,14 @@ class WorkspaceListCreateView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
+
         service = get_workspace_service()
-        user_role = get_user_role(request)
 
         serializer = CreateWorkspaceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         workspace = service.create_workspace(
             data=serializer.validated_data,
-            user_role=user_role,
         )
 
         response_serializer = WorkspaceResponseSerializer(instance=workspace)
@@ -75,6 +64,14 @@ class WorkspaceListCreateView(APIView):
             response_serializer.data,
             status=status.HTTP_201_CREATED,
         )
+
+    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), CanCreateWorkspace()]
+
+        return [IsAuthenticated()]
 
 class WorkspaceDetailView(APIView):
 
@@ -90,8 +87,8 @@ class WorkspaceDetailView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def patch(self, request, workspace_id):
+
         service = get_workspace_service()
-        user_role = get_user_role(request)
 
         serializer = UpdateWorkspaceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -99,7 +96,6 @@ class WorkspaceDetailView(APIView):
         workspace = service.update_workspace(
             workspace_id=workspace_id,
             data=serializer.validated_data,
-            user_role=user_role,
         )
 
         response_serializer = WorkspaceResponseSerializer(
@@ -112,12 +108,22 @@ class WorkspaceDetailView(APIView):
         )
 
     def delete(self, request, workspace_id):
+
         service = get_workspace_service()
-        user_role = get_user_role(request)
 
         service.delete_workspace(
             workspace_id=workspace_id,
-            user_role=user_role,
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "PATCH":
+            return [IsAuthenticated(), CanUpdateWorkspace()]
+
+        if self.request.method == "DELETE":
+            return [IsAuthenticated(), CanDeleteWorkspace()]
+
+        return [IsAuthenticated()]

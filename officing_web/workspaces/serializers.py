@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 from officing_web.workspaces.models import Workspace
 
@@ -15,15 +17,15 @@ class CreateWorkspaceSerializer(serializers.Serializer):
     daily_rate = serializers.DecimalField(
         max_digits=7,
         decimal_places=2,
-        min_value=0.01,
+        min_value=Decimal("0.01"),
     )
 
     deposit = serializers.DecimalField(
         max_digits=8,
         decimal_places=2,
-        min_value=0,
+        min_value=Decimal("0.00"),
         required=False,
-        default=0,
+        default=Decimal("0.00"),
     )
 
     owner_id = serializers.IntegerField(min_value=1)
@@ -37,7 +39,7 @@ class UpdateWorkspaceSerializer(serializers.Serializer):
     daily_rate = serializers.DecimalField(
         max_digits=5,
         decimal_places=2,
-        min_value=0.01,
+        min_value=Decimal("0.01"),
     )
 
     is_available = serializers.BooleanField()

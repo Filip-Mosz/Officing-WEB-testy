@@ -134,6 +134,12 @@ MAILERS = {
 }
 
 REST_FRAMEWORK = {
+"DEFAULT_AUTHENTICATION_CLASSES": [
+        "officing_web.workspaces.authentication.CustomSessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
     "EXCEPTION_HANDLER": (
         "officing_web.workspaces.api_exceptions.custom_exception_handler"
     ),
