@@ -45,10 +45,6 @@ class WorkspaceServiceTest(TestCase):
             "deposit": Decimal("30.00"),
             "owner": self.owner,
         }
-        #debug
-        print("Workspace ID:", self.workspace.id)
-        print("Repository workspaces:", self.repository.workspaces)
-        print("Found workspace:", self.repository.get_by_id(1))
 
     # CREATE
     def test_admin_can_create_workspace(self):

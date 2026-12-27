@@ -16,9 +16,23 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from .views import hello
+
+from officing_web.workspaces.api_views import (
+    WorkspaceListCreateView,
+    WorkspaceDetailView,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/hello', hello)
+    path(
+        "api/workspaces/",
+        WorkspaceListCreateView.as_view(),
+        name="workspace-list-create",
+    ),
+
+    path(
+        "api/workspaces/<int:workspace_id>/",
+        WorkspaceDetailView.as_view(),
+        name="workspace-detail",
+    ),
 ]
