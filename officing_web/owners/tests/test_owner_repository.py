@@ -1,5 +1,6 @@
 
 from django.test import TestCase
+from django.core.exceptions import ValidationError
 
 from officing_web.owners.models import Owner
 from officing_web.owners.repositories import DjangoOwnerRepository
@@ -66,6 +67,33 @@ class OwnerRepositoryTests(TestCase):
 
         owner_from_db = Owner.objects.get(pk=owner.pk)
         self.assertEqual(owner_from_db.name, "Jan Nowak")
+
+    def test_update_owner_with_empty_data(self):
+        owner = Owner.objects.create(name="Jan Kowalski")
+
+        updated_owner = self.repository.update(owner, {})
+
+        self.assertEqual(updated_owner.name, "Jan Kowalski")
+        self.assertEqual(updated_owner.pk, owner.pk)
+
+    def test_update_owner_with_invalid_field(self):
+        owner = Owner.objects.create(name="Jan Kowalski")
+
+        with self.assertRaises(ValidationError):
+            self.repository.update(
+                owner,
+                {"id": 123}
+            )
+
+    def test_update_unsaved_owner(self):
+        owner = Owner(name="Jan Kowalski")
+
+        result = self.repository.update(
+            owner,
+            {"name": "Jan Nowak"}
+        )
+
+        self.assertIsNone(result)
 
 
 
