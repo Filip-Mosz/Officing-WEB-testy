@@ -6,8 +6,7 @@ class DjangoOwnerRepository:
         return list(Owner.objects.all().order_by('id'))
 
     def get_by_id(self, owner_id: int):
-        return Owner.objects.get(id=owner_id).first()
-    
+        return Owner.objects.filter(id=owner_id).first()    
     
     def create(self, data: dict):
         owner = Owner(**data)

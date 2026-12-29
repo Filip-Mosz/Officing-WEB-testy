@@ -21,3 +21,14 @@ class OwnerRepositoryTests(TestCase):
         self.assertTrue(
             Owner.objects.filter(pk=owner.pk).exists()
         )
+
+    def test_get_owner_by_id(self):
+        created_owner = Owner.objects.create(
+            name="Jan Kowalski"
+        )
+
+        owner = self.repository.get_by_id(created_owner.pk)
+
+        self.assertIsNotNone(owner)
+        self.assertEqual(owner.pk, created_owner.pk)
+        self.assertEqual(owner.name, "Jan Kowalski")
