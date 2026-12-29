@@ -31,4 +31,10 @@ class OwnerRepositoryTests(TestCase):
 
         self.assertIsNotNone(owner)
         self.assertEqual(owner.pk, created_owner.pk)
-        self.assertEqual(owner.name, "Jan Kowalski")
+        self.assertEqual(owner.name, "Jan Kowalski")        
+        
+    def test_get_owner_by_id_returns_none_when_not_found(self):
+        owner = self.repository.get_by_id(99999)
+
+        self.assertIsNone(owner)
+
