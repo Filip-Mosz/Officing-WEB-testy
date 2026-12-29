@@ -7,3 +7,10 @@ class DjangoOwnerRepository:
 
     def get_by_id(self, owner_id: int):
         return Owner.objects.get(id=owner_id).first()
+    
+    
+    def create(self, data: dict):
+        owner = Owner(**data)
+        owner.full_clean()
+        owner.save()
+        return owner
