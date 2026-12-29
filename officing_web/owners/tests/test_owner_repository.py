@@ -50,5 +50,22 @@ class OwnerRepositoryTests(TestCase):
             owners,
             [owner1, owner2, owner3]
         )
+        
+    def test_update_owner(self):
+        owner = Owner.objects.create(
+            name="Jan Kowalski"
+        )
+
+        updated_owner = self.repository.update(
+            owner,
+            {"name": "Jan Nowak"}
+        )
+
+        self.assertIsNotNone(updated_owner)
+        self.assertEqual(updated_owner.name, "Jan Nowak")
+
+        owner_from_db = Owner.objects.get(pk=owner.pk)
+        self.assertEqual(owner_from_db.name, "Jan Nowak")
+
 
 
