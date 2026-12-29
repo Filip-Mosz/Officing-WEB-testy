@@ -46,9 +46,7 @@ describe('API client', () => {
 
     describe('POST requests', () => {
         it('sends JSON data and CSRF token', async () => {
-            vi.stubGlobal('document', {
-                cookie: 'csrftoken=test-csrf-token',
-            })
+            document.cookie = 'csrftoken=test-csrf-token; path=/'
 
             fetch.mockResolvedValue({
                 ok: true,
@@ -78,9 +76,7 @@ describe('API client', () => {
 
     describe('DELETE requests', () => {
         it('handles HTTP 204 without parsing JSON', async () => {
-            vi.stubGlobal('document', {
-                cookie: 'csrftoken=test-csrf-token',
-            })
+            document.cookie = 'csrftoken=test-csrf-token; path=/'
 
             const json = vi.fn()
 

@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    setupFiles: '/.src/tests/setup.js',
+    setupFiles: ['./src/tests/setup.js'],
     clearMocks: true,
     restoreMocks: true
   },
