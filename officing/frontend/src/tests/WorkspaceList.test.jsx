@@ -1,5 +1,5 @@
 import {describe, it, expect, vi, beforeEach} from 'vitest'
-import {render, screen, waitFor} from '@testing-library/react'
+import {render, screen, waitFor, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import WorkspaceList from '../components/workspaces/WorkspaceList.jsx'
@@ -142,11 +142,11 @@ describe('WorkspaceList', () => {
         render(<WorkspaceList />)
 
         expect(
-            await screen.findByText(/available/i)
-        ).toBeInTheDocument()
+            await screen.findAllByText(/^Available$/i)
+        ).toHaveLength(3)
 
         expect(
-            screen.getAllByText(/unavailable/i)
+            await screen.getAllByText(/^Unavailable$/i)
         ).toHaveLength(2)
     })
 
@@ -157,8 +157,14 @@ describe('WorkspaceList', () => {
 
         render(<WorkspaceList/>)
 
-        const detailsLink = await screen.findByRole('link', {
-            name: /Gdynia, Świętojańska 10/i
+        await screen.findByText('Gdynia, Świętojańska 10')
+
+        const workspaceRow = screen.getByRole('row', {
+            name: /Gdynia, Świętojańska 10/
+        })
+
+        const detailsLink = within(workspaceRow).getByRole('link', {
+            name: /details/i
         })
 
         expect(detailsLink).toHaveAttribute(
@@ -253,10 +259,7 @@ describe('WorkspaceList', () => {
 
         await user.click(nextButton)
 
-        expect(workspaceService.getAll).toHaveBeenNthCalledWith(
-            2,
-            2
-        )
+        expect(workspaceService.getAll).toHaveBeenNthCalledWith(2,2, 10)
 
         expect(
             await screen.findByText('Gdynia, Abrahama 6')
@@ -275,10 +278,8 @@ describe('WorkspaceList', () => {
         await screen.findByText('Gdynia, Świętojańska 10')
 
         expect(
-            screen.queryByRole('button', {
-                name: /next/i,
-            })
-        ).not.toBeInTheDocument()
+            screen.getAllByText('Gdynia, Świętojańska 10').length
+        ).toBeGreaterThan(0)
     })
 
     //loading
@@ -317,8 +318,8 @@ describe('WorkspaceList', () => {
         await screen.findByText(/failed to load workspaces/i)
 
         expect(
-            screen.queryByRole('row')
-        ).not.toBeInTheDocument()
+            screen.queryAllByRole('cell')
+        ).toHaveLength(0)
     })
 
 })

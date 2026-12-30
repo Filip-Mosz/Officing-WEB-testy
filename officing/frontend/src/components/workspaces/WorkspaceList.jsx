@@ -3,7 +3,7 @@ import { getAll } from '../../services/workspaceService.js'
 
 const PAGE_SIZE = 10
 
-function WorkplaceList() {
+function WorkspaceList() {
  const [workspaces, setWorkspaces] = useState([]);
  const [page, setPage] = useState(1);
  const [hasNext, setHasNext] = useState(false);
@@ -106,4 +106,4 @@ function WorkplaceList() {
     )
 }
 
-export default WorkplaceList
+export default WorkspaceList
