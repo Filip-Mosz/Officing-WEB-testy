@@ -158,7 +158,7 @@ describe('WorkspaceList', () => {
         render(<WorkspaceList/>)
 
         const detailsLink = await screen.findByRole('link', {
-            name: '/Gdynia, Świętojańska 10/i'
+            name: /Gdynia, Świętojańska 10/i
         })
 
         expect(detailsLink).toHaveAttribute(
@@ -202,7 +202,7 @@ describe('WorkspaceList', () => {
 
     //pagination
     it('displays pagination when another page is available', async () => {
-        workspaceService.getAll().mockResolvedValue(
+        workspaceService.getAll.mockResolvedValue(
             createListResponse({
                 hasNext: true,
                 totalResults: 10
