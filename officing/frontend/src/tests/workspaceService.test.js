@@ -51,6 +51,70 @@ describe('workspaceService', () => {
 
             await expect(getAll()).rejects.toBe(error)
         })
+
+        it('requests the first page with the default page size', async () => {
+            apiRequest.mockResolvedValue({
+                workspaces: [],
+                page: 1,
+                page_size: 10,
+                total_results: 0,
+                has_next: false,
+            })
+
+            await getAll()
+
+            expect(apiRequest).toHaveBeenCalledWith(
+                '/api/workspaces/?page=1&page_size=10'
+            )
+        })
+
+        it('requests the specified page', async () => {
+            apiRequest.mockResolvedValue({
+                workspaces: [],
+                page: 2,
+                page_size: 10,
+                total_results: 0,
+                has_next: false,
+            })
+
+            await getAll(2)
+
+            expect(apiRequest).toHaveBeenCalledWith(
+                '/api/workspaces/?page=2&page_size=10'
+            )
+        })
+
+        it('requests the specified page size', async () => {
+            apiRequest.mockResolvedValue({
+                workspaces: [],
+                page: 1,
+                page_size: 5,
+                total_results: 0,
+                has_next: false,
+            })
+
+            await getAll(1, 5)
+
+            expect(apiRequest).toHaveBeenCalledWith(
+                '/api/workspaces/?page=1&page_size=5'
+            )
+        })
+
+        it('requests the specified page and page size together', async () => {
+            apiRequest.mockResolvedValue({
+                workspaces: [],
+                page: 3,
+                page_size: 5,
+                total_results: 15,
+                has_next: false,
+            })
+
+            await getAll(3, 5)
+
+            expect(apiRequest).toHaveBeenCalledWith(
+                '/api/workspaces/?page=3&page_size=5'
+            )
+        })
     })
 
     describe('getById()', () => {
