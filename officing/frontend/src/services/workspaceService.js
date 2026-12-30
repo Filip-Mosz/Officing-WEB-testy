@@ -2,8 +2,15 @@ import {apiRequest} from "./api.js";
 
 const WORKSPACES_ENDPOINT = '/api/workspaces/'
 
-export function getAll(){
-    return apiRequest(WORKSPACES_ENDPOINT)
+export function getAll(page = 1, pageSize = 10) {
+    const params = new URLSearchParams({
+        page: String(page),
+        page_size: String(pageSize),
+    })
+
+    return apiRequest(
+        `${WORKSPACES_ENDPOINT}?${params.toString()}`
+    )
 }
 
 export function getById(id){

@@ -22,13 +22,13 @@ describe('workspaceService', () => {
     })
 
     describe('getAll()', () => {
-        it('sends GET request to the workspaces endpoint', async () => {
+        it('sends GET request to the first page of workspaces', async () => {
             apiRequest.mockResolvedValue([])
 
             await getAll()
 
             expect(apiRequest).toHaveBeenCalledWith(
-                '/api/workspaces/',
+                '/api/workspaces/?page=1&page_size=10',
             )
         })
 
