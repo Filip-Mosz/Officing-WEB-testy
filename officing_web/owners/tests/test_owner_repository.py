@@ -1,9 +1,12 @@
+from decimal import Decimal
 
-from django.test import TestCase
 from django.core.exceptions import ValidationError
+from django.db.models.deletion import ProtectedError
+from django.test import TestCase
 
 from officing_web.owners.models import Owner
 from officing_web.owners.repositories import DjangoOwnerRepository
+from officing_web.workspaces.models import Workspace
 
 
 class OwnerRepositoryTests(TestCase):
@@ -112,5 +115,41 @@ class OwnerRepositoryTests(TestCase):
 
         self.assertFalse(result)
 
+
+    def test_delete_owner_with_workspaces_raises_protected_error(self):
+        owner = Owner.objects.create(
+            name="Jan Kowalski"
+        )
+
+        Workspace.objects.create(
+            city="Gdynia",
+            street="Świętojańska",
+            street_number="54",
+            postal_code="81-393",
+            daily_rate=Decimal("200.00"),
+            owner=owner
+        )
+
+        with self.assertRaises(ProtectedError):
+            self.repository.delete(owner.pk)
+
+        self.assertTrue(
+            Owner.objects.filter(pk=owner.pk).exists()
+        )
+
+    def test_update_owner_with_invalid_name(self):
+        owner = Owner.objects.create(
+            name="Jan Kowalski"
+        )
+
+        with self.assertRaises(ValidationError):
+            self.repository.update(
+                owner,
+                {"name": ""}
+            )
+
+        owner.refresh_from_db()
+
+        self.assertEqual(owner.name, "Jan Kowalski")
 
 
