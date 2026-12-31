@@ -95,5 +95,22 @@ class OwnerRepositoryTests(TestCase):
 
         self.assertIsNone(result)
 
+    def test_delete_owner(self):
+        owner = Owner.objects.create(
+            name="Jan Kowalski"
+        )
+
+        result = self.repository.delete(owner.pk)
+
+        self.assertTrue(result)
+        self.assertFalse(
+            Owner.objects.filter(pk=owner.pk).exists()
+        )
+
+    def test_delete_nonexistent_owner(self):
+        result = self.repository.delete(99999)
+
+        self.assertFalse(result)
+
 
 
