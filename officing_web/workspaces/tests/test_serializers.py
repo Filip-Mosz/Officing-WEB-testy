@@ -240,6 +240,7 @@ class WorkspaceListResponseSerializerTests(SimpleTestCase):
                 "page_size",
                 "total_results",
                 "has_next",
+                "owner"
             }
         )
 
