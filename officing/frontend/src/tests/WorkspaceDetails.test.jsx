@@ -19,6 +19,10 @@ const mockWorkspace = {
     daily_rate: '100.00',
     deposit: '20.00',
     is_available: true,
+    owner: {
+        owner_id: 1,
+        name: 'Mocked Owner',
+    },
 }
 
 describe('WorkspaceDetails', () => {
@@ -178,5 +182,17 @@ describe('WorkspaceDetails', () => {
                 'Gdynia, Świętojańska 10'
             )
         ).not.toBeInTheDocument()
+    })
+
+    it('displays the workspace owner', async () => {
+        workspaceService.getById.mockResolvedValue(
+            mockWorkspace
+        )
+
+        render(<WorkspaceDetails workspaceId={10} />)
+
+        expect(
+            await screen.findByText('Mocked Owner')
+        ).toBeInTheDocument()
     })
 })
