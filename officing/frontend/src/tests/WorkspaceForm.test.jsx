@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import {cleanup, render, screen, waitFor} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import WorkspaceForm from '../components/workspaces/WorkspaceForm.jsx'
@@ -8,11 +8,14 @@ import * as workspaceService from '../services/workspaceService.js'
 vi.mock('../services/workspaceService.js', () => ({ create: vi.fn(), }))
 
 describe('WorkspaceForm', () => {
-    beforeEach( () => {vi.clearAllMocks()})
+    beforeEach( () => {
+        cleanup()
+        vi.clearAllMocks()
+    })
 
     async function fillValidForm(user) {
         await user.type(screen.getByLabelText(/city/i), 'Gdynia')
-        await user.type(screen.getByLabelText(/street/i), 'Świętojańska')
+        await user.type(screen.getByLabelText(/^street$/i), 'Świętojańska')
         await user.type(screen.getByLabelText(/street number/i), '10')
         await user.type(screen.getByLabelText(/postal code/i), '81-001')
         await user.type(screen.getByLabelText(/daily rate/i), '150')
@@ -28,7 +31,7 @@ describe('WorkspaceForm', () => {
             address: 'Gdynia, Świętojańska 10'
         })
 
-        render(<Workspace />);
+        render(<WorkspaceForm />);
 
         await fillValidForm(user);
 
@@ -55,7 +58,7 @@ describe('WorkspaceForm', () => {
 
         render(<WorkspaceForm />)
 
-        await user.type(screen.getByLabelText(/street/i), 'Świętojańska')
+        await user.type(screen.getByLabelText(/^street$/i), 'Świętojańska')
         await user.click(
             screen.getByRole('button', { name: /create workspace/i })
         )
@@ -155,7 +158,7 @@ describe('WorkspaceForm', () => {
         await fillValidForm(user)
 
         await user.click(
-            screen.getByRole('button', { name: /create workspace/i })
+            screen.getByRole('button', { name: /^create workspace$/i })
         )
 
         expect(

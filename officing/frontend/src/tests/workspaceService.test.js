@@ -106,7 +106,7 @@ describe('workspaceService', () => {
                 postal_code: '81-001',
                 daily_rate: '150.00',
                 deposit: '300.00',
-                owner: 1,
+                owner_id: 1,
             }
 
             apiRequest.mockResolvedValue({ id: 1, ...workspaceData })
@@ -130,7 +130,7 @@ describe('workspaceService', () => {
                 postal_code: '81-001',
                 daily_rate: '150.00',
                 deposit: '300.00',
-                owner: 1,
+                owner_id: 1,
             }
 
             const createdWorkspace = {
