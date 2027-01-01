@@ -1,6 +1,8 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.test import TestCase
+from django.test import override_settings
 from django.contrib.auth.models import User, Group
 from rest_framework.test import APIClient
 
@@ -458,6 +460,7 @@ class WorkspaceAPITests(TestCase):
 
         self.assertTrue(Workspace.objects.filter(id=workspace_id).exists())
 
+    @override_settings(DEBUG=True)
     def test_unauthenticated_user_can_create_workspace_in_debug(self):
         self.client.logout()
 
@@ -466,5 +469,10 @@ class WorkspaceAPITests(TestCase):
             self.get_valid_create_data(),
             format="json",
         )
+
+        print("STATUS:", response.status_code)
+        print("DATA:", response.data)
+        print("USER:", response.wsgi_request.user)
+        print("DEBUG:", settings.DEBUG)
 
         self.assertEqual(response.status_code, 201)

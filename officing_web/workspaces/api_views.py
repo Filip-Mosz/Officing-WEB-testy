@@ -69,7 +69,7 @@ class WorkspaceListCreateView(APIView):
 
     def get_permissions(self):
         if self.request.method == "POST":
-            return [IsAuthenticated(), CanCreateWorkspace()]
+            return [CanCreateWorkspace()]
 
         return [IsAuthenticated()]
 
