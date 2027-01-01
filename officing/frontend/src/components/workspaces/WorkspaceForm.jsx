@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { create } from '../../services/workspaceService.js'
+import { navigateTo } from '../../services/navigation.js'
 
 const initialFormData = {
     city: '',
@@ -125,11 +126,13 @@ function WorkspaceForm() {
         setIsSubmitting(true)
 
         try {
-            await create(workspaceData)
+            const createdWorkspace = await create(workspaceData)
 
             setSuccessMessage('Workspace created successfully.')
             setFormData(initialFormData)
             setErrors({})
+
+            navigateTo(`/Workspaces/${createdWorkspace.id}/`)
         } catch (error) {
             setServerError(getBackendError(error))
         } finally {
