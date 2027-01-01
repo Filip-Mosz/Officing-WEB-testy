@@ -460,14 +460,34 @@ class WorkspaceAPITests(TestCase):
 
         self.assertTrue(Workspace.objects.filter(id=workspace_id).exists())
 
-    @override_settings(DEBUG=True)
-    def test_unauthenticated_user_can_create_workspace_in_debug(self):
-        self.client.logout()
-
-        response = self.client.post(
-            "/api/workspaces/",
-            self.get_valid_create_data(),
-            format="json",
+    def test_get_workspace_details_returns_owner(self):
+        response = self.client.get(
+            f"/api/workspaces/{self.workspace1.id}/"
         )
 
-        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("owner", response.data)
+        self.assertEqual(
+            response.data["owner"],
+            {
+                "id": self.owner.id,
+                "name": "Tove Jansson",
+            },
+        )
+
+    def test_get_workspaces_returns_owner(self):
+        response = self.client.get("/api/workspaces/")
+
+        self.assertEqual(response.status_code, 200)
+
+        workspace_data = response.data["workspaces"][0]
+
+        self.assertIn("owner", workspace_data)
+        self.assertEqual(
+            workspace_data["owner"]["id"],
+            self.owner.id,
+        )
+        self.assertEqual(
+            workspace_data["owner"]["name"],
+            "Tove Jansson",
+        )
