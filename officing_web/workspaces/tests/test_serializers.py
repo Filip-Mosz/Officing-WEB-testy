@@ -143,6 +143,7 @@ class WorkspaceResponseSerializerTests(SimpleTestCase):
                 "daily_rate",
                 "deposit",
                 "is_available",
+                "owner"
             },
         )
 
@@ -240,7 +241,6 @@ class WorkspaceListResponseSerializerTests(SimpleTestCase):
                 "page_size",
                 "total_results",
                 "has_next",
-                "owner"
             }
         )
 

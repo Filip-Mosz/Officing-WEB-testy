@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 from officing_web.workspaces.models import Workspace
+from officing_web.owners.serializers import OwnerResponseSerializer
 
 class CreateWorkspaceSerializer(serializers.Serializer):
     city = serializers.CharField(max_length=100)
@@ -61,6 +62,8 @@ class WorkspaceResponseSerializer(serializers.Serializer):
     )
 
     is_available = serializers.BooleanField()
+
+    owner  = OwnerResponseSerializer(read_only=True)
 
     def get_address(self, workspace):
         return (

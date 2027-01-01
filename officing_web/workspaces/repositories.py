@@ -66,12 +66,14 @@ class DjangoWorkspaceRepository:
         return list(
             Workspace.objects
             .filter(is_deleted=False)
+            .select_related("owner")
             .order_by("id")
         )
 
     def get_by_id(self, workspace_id: int):
         return (
             Workspace.objects
+            .select_related('owner')
             .filter(id=workspace_id, is_deleted=False)
             .first()
         )
@@ -138,6 +140,7 @@ class DjangoWorkspaceRepository:
         queryset = (
             Workspace.objects
             .filter(is_deleted=False)
+            .select_related("owner")
             .order_by("id")
         )
 
