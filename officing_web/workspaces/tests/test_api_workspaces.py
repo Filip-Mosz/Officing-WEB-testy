@@ -457,3 +457,35 @@ class WorkspaceAPITests(TestCase):
         self.client.delete(f"/api/workspaces/{workspace_id}/")
 
         self.assertTrue(Workspace.objects.filter(id=workspace_id).exists())
+
+    def test_get_workspace_details_returns_owner(self):
+        response = self.client.get(
+            f"/api/workspaces/{self.workspace1.id}/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("owner", response.data)
+        self.assertEqual(
+            response.data["owner"],
+            {
+                "id": self.owner.id,
+                "name": "Tove Jansson",
+            },
+        )
+
+    def test_get_workspaces_returns_owner(self):
+        response = self.client.get("/api/workspaces/")
+
+        self.assertEqual(response.status_code, 200)
+
+        workspace_data = response.data["workspaces"][0]
+
+        self.assertIn("owner", workspace_data)
+        self.assertEqual(
+            workspace_data["owner"]["id"],
+            self.owner.id,
+        )
+        self.assertEqual(
+            workspace_data["owner"]["name"],
+            "Tove Jansson",
+        )

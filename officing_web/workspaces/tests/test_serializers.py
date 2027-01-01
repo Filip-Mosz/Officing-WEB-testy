@@ -143,6 +143,7 @@ class WorkspaceResponseSerializerTests(SimpleTestCase):
                 "daily_rate",
                 "deposit",
                 "is_available",
+                "owner"
             },
         )
 
