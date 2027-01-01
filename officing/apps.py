@@ -8,8 +8,11 @@ class OfficingConfig(AppConfig):
     def ready(self):
         from officing_web.workspaces.dev_data import create_dev_data
 
+        def create_dev_data_on_migrate(**kwargs):
+            create_dev_data()
+
         post_migrate.connect(
-            lambda **kwargs: create_dev_data(),
-            sender=self,
+            create_dev_data_on_migrate,
             dispatch_uid="officing_create_dev_data",
+            weak=False,
         )
