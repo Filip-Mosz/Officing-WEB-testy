@@ -1,0 +1,38 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Workspace</title>
+
+    {% if not vite_dev_server %}
+    {% for css_file in vite_css %}
+    <link rel="stylesheet" href="{% static css_file %}">
+    {% endfor %}
+    {% endif %}
+</head>
+<body>
+<div id="root"></div>
+
+{% if vite_dev_server %}
+<script type="module">
+    import RefreshRuntime from 'http://127.0.0.1:5173/@react-refresh'
+
+    RefreshRuntime.injectIntoGlobalHook(window)
+
+    window.$RefreshReg$ = () => {}
+    window.$RefreshSig$ = () => (type) => type
+
+    window.__vite_plugin_react_preamble_installed__ = true
+</script>
+
+<script type="module" src="http://127.0.0.1:5173/@vite/client"></script>
+<script type="module" src="http://127.0.0.1:5173/src/main.jsx"></script>
+{% else %}
+<script type="module" src="{% static vite_js %}"></script>
+{% endif %}
+</body>
+</html>

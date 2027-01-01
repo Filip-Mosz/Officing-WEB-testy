@@ -21,6 +21,7 @@ from officing_web.workspaces.api_views import (
     WorkspaceListCreateView,
     WorkspaceDetailView,
 )
+from officing_web.workspaces.views import workspace_create_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -34,5 +35,11 @@ urlpatterns = [
         "api/workspaces/<int:workspace_id>/",
         WorkspaceDetailView.as_view(),
         name="workspace-detail",
+    ),
+
+    path(
+        "Workspaces/create/",
+        workspace_create_page,
+        name="workspace-create",
     ),
 ]
