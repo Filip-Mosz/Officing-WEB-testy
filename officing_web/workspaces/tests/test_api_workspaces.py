@@ -470,9 +470,4 @@ class WorkspaceAPITests(TestCase):
             format="json",
         )
 
-        print("STATUS:", response.status_code)
-        print("DATA:", response.data)
-        print("USER:", response.wsgi_request.user)
-        print("DEBUG:", settings.DEBUG)
-
         self.assertEqual(response.status_code, 201)
