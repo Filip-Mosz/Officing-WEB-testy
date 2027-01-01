@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace details</title>
+</head>
+<body>
+    <main>
+        <h1>Workspace details</h1>
+
+        <dl>
+            <dt>City</dt>
+            <dd>{{ workspace.city }}</dd>
+
+            <dt>Street</dt>
+            <dd>{{ workspace.street }}</dd>
+
+            <dt>Street number</dt>
+            <dd>{{ workspace.street_number }}</dd>
+
+            <dt>Postal code</dt>
+            <dd>{{ workspace.postal_code }}</dd>
+
+            <dt>Daily rate</dt>
+            <dd>{{ workspace.daily_rate }}</dd>
+
+            <dt>Deposit</dt>
+            <dd>{{ workspace.deposit }}</dd>
+
+            <dt>Availability</dt>
+            <dd>
+                {% if workspace.is_available %}
+                    Available
+                {% else %}
+                    Unavailable
+                {% endif %}
+            </dd>
+        </dl>
+
+        <a href="{% url 'workspace-create' %}">
+            Create another workspace
+        </a>
+    </main>
+</body>
+</html>

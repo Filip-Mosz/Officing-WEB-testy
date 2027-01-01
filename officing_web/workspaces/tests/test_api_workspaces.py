@@ -1,6 +1,8 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.test import TestCase
+from django.test import override_settings
 from django.contrib.auth.models import User, Group
 from rest_framework.test import APIClient
 

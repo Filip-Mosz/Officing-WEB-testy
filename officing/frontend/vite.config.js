@@ -1,14 +1,29 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
+
+  base: command === 'serve' ? '/' : '/static/frontend/',
+
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    cors: true,
+  },
+
+  build: {
+    outDir: '../../static/frontend',
+    emptyOutDir: true,
+    manifest: true,
+  },
+
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.js'],
     clearMocks: true,
-    restoreMocks: true
+    restoreMocks: true,
   },
   build: {
     outDir: '../../static/frontend',
