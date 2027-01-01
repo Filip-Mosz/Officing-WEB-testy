@@ -457,3 +457,14 @@ class WorkspaceAPITests(TestCase):
         self.client.delete(f"/api/workspaces/{workspace_id}/")
 
         self.assertTrue(Workspace.objects.filter(id=workspace_id).exists())
+
+    def test_unauthenticated_user_can_create_workspace_in_debug(self):
+        self.client.logout()
+
+        response = self.client.post(
+            "/api/workspaces/",
+            self.get_valid_create_data(),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
