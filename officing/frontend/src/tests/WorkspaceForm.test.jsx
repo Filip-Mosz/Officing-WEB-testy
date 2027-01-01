@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event'
 
 import WorkspaceForm from '../components/workspaces/WorkspaceForm.jsx'
 import * as workspaceService from '../services/workspaceService.js'
+import * as navigation from '../services/navigation.js'
 
 vi.mock('../services/workspaceService.js', () => ({ create: vi.fn(), }))
+vi.mock('../services/navigation.js', () => ({navigateTo: vi.fn(),}))
 
 describe('WorkspaceForm', () => {
     beforeEach( () => {
@@ -164,6 +166,29 @@ describe('WorkspaceForm', () => {
         expect(
             await screen.findByRole('status')
         ).toHaveTextContent(/workspace created successfully/i)
+    })
+
+    it('redirects to workspace details after successful creation', async () => {
+        const user = userEvent.setup()
+
+        workspaceService.create.mockResolvedValue({
+            id: 42,
+            address: 'Gdynia, Świętojańska 10',
+        })
+
+        render(<WorkspaceForm />)
+
+        await fillValidForm(user)
+
+        await user.click(
+            screen.getByRole('button', { name: /create workspace/i })
+        )
+
+        await waitFor(() => {
+            expect(navigation.navigateTo).toHaveBeenCalledWith(
+                '/Workspaces/42/'
+            )
+        })
     })
 
 })
