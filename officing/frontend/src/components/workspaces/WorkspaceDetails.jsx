@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { getById, update, deleteWorkspace } from '../../services/workspaceService.js'
 import { navigateTo } from '../../services/navigation.js'
 
@@ -16,8 +16,7 @@ function WorkspaceDetails({ workspaceId }) {
     const [formError, setFormError] = useState(null)
     const [formErrors, setFormErrors] = useState({})
 
-    async function loadWorkspace() {
-
+    const loadWorkspace = useCallback(async () => {
         setLoading(true)
         setError(null)
 
@@ -43,14 +42,14 @@ function WorkspaceDetails({ workspaceId }) {
         finally {
             setLoading(false)
         }
-    }
-
+    }, [workspaceId])
 
     useEffect(() => {
-
         let isActive = true
 
         async function fetchWorkspace() {
+            setLoading(true)
+            setError(null)
 
             try {
                 const response = await getById(workspaceId)
@@ -63,18 +62,18 @@ function WorkspaceDetails({ workspaceId }) {
                         is_available: response.is_available,
                     })
                 }
-
-            } catch (requestError) {
+            }
+            catch (requestError) {
                 if (isActive) {
                     setWorkspace(null)
-
                     setError(
                         requestError.status === 404
                             ? 'Workspace not found.'
                             : 'Failed to load workspace.'
                     )
                 }
-            } finally {
+            }
+            finally {
                 if (isActive) {
                     setLoading(false)
                 }
