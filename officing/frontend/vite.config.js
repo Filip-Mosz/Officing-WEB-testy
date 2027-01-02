@@ -13,12 +13,6 @@ export default defineConfig(({ command }) => ({
     cors: true,
   },
 
-  build: {
-    outDir: '../../static/frontend',
-    emptyOutDir: true,
-    manifest: true,
-  },
-
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.js'],
@@ -45,3 +39,4 @@ export default defineConfig(({ command }) => ({
     },
   },
 })
+)
