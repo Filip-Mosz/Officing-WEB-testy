@@ -428,11 +428,14 @@ describe('WorkspaceDetails', () => {
         vi.spyOn(window, 'confirm')
             .mockReturnValue(true)
 
-        workspaceService.getById
-            .mockResolvedValue(mockWorkspace)
+        const navigateSpy = vi.spyOn(
+            navigation,
+            'navigateTo'
+        ).mockImplementation(() => {})
 
-        workspaceService.deleteWorkspace
-            .mockResolvedValue(null)
+        workspaceService.getById.mockResolvedValue(mockWorkspace)
+
+        workspaceService.deleteWorkspace.mockResolvedValue(null)
 
         render(
             <WorkspaceDetails workspaceId={10} />
@@ -449,16 +452,14 @@ describe('WorkspaceDetails', () => {
         )
 
         await waitFor(() => {
-
             expect(
                 workspaceService.deleteWorkspace
             ).toHaveBeenCalledWith(10)
-
         })
 
-        expect(
-            navigation.navigateTo
-        ).toHaveBeenCalledWith('/Workspaces/')
+        expect(navigateSpy).toHaveBeenCalledWith(
+            '/Workspaces/'
+        )
 
     })
 
@@ -467,11 +468,9 @@ describe('WorkspaceDetails', () => {
 
         const user = userEvent.setup()
 
-        vi.spyOn(window, 'confirm')
-            .mockReturnValue(false)
+        vi.spyOn(window, 'confirm').mockReturnValue(false)
 
-        workspaceService.getById
-            .mockResolvedValue(mockWorkspace)
+        workspaceService.getById.mockResolvedValue(mockWorkspace)
 
         render(
             <WorkspaceDetails workspaceId={10} />
@@ -498,14 +497,11 @@ describe('WorkspaceDetails', () => {
 
         const user = userEvent.setup()
 
-        vi.spyOn(window, 'confirm')
-            .mockReturnValue(true)
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
 
-        workspaceService.getById
-            .mockResolvedValue(mockWorkspace)
+        workspaceService.getById.mockResolvedValue(mockWorkspace)
 
-        workspaceService.deleteWorkspace
-            .mockRejectedValue({
+        workspaceService.deleteWorkspace.mockRejectedValue({
                 status: 409,
                 message: 'Workspace is unavailable.',
             })
@@ -525,9 +521,7 @@ describe('WorkspaceDetails', () => {
         )
 
         expect(
-            await screen.findByText(
-                /unavailable workspace cannot be deleted/i
-            )
+            await screen.findByText(/unavailable workspace cannot be deleted/i)
         ).toBeInTheDocument()
 
     })
@@ -537,11 +531,9 @@ describe('WorkspaceDetails', () => {
 
         const user = userEvent.setup()
 
-        workspaceService.getById
-            .mockResolvedValue(mockWorkspace)
+        workspaceService.getById.mockResolvedValue(mockWorkspace)
 
-        workspaceService.update
-            .mockRejectedValue({
+        workspaceService.update.mockRejectedValue({
                 status: 403,
                 message: 'Permission denied.',
             })
@@ -567,9 +559,7 @@ describe('WorkspaceDetails', () => {
         )
 
         expect(
-            await screen.findByText(
-                /do not have permission to update/i
-            )
+            await screen.findByText(/do not have permission to update/i)
         ).toBeInTheDocument()
 
     })
