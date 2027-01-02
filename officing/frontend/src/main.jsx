@@ -9,12 +9,12 @@ if (rootElement) {
     const page = rootElement.dataset.page
     const workspaceId = rootElement.dataset.workspaceId
 
-    ReactDOM.createRoot(rootElement).render(
-        <React.StrictMode>
+    createRoot(rootElement).render(
+        <StrictMode>
             <App
                 page={page}
                 workspaceId={workspaceId}
             />
-        </React.StrictMode>,
+        </StrictMode>,
     )
 }

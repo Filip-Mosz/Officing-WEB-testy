@@ -33,16 +33,3 @@ def workspace_create_page(request):
         ]
 
     return render(request, "workspaces/create.html", context)
-
-def workspace_detail_page(request, workspace_id):
-    workspace = get_object_or_404(
-        Workspace,
-        id=workspace_id,
-        is_deleted=False,
-    )
-
-    return render(
-        request,
-        "workspaces/detail.html",
-        {"workspace": workspace},
-    )

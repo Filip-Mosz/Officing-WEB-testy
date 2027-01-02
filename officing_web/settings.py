@@ -25,7 +25,10 @@ SECRET_KEY = 'django-insecure-j@20p@kffbyo^4gj())-pk=wyh5)bszu)gzsc8)o*$@&_)adt2
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+]
 
 
 # Application definition
@@ -60,7 +63,7 @@ ROOT_URLCONF = 'officing_web.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

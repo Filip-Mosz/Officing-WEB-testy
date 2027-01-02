@@ -71,6 +71,12 @@ class WorkspaceListCreateView(APIView):
         if self.request.method == "POST":
             return [CanCreateWorkspace()]
 
+        if self.request.method == "PATCH":
+            return [CanUpdateWorkspace()]
+
+        if self.request.method == "DELETE":
+            return [CanDeleteWorkspace()]
+
         return [IsAuthenticated()]
 
 class WorkspaceDetailView(APIView):
@@ -121,9 +127,9 @@ class WorkspaceDetailView(APIView):
 
     def get_permissions(self):
         if self.request.method == "PATCH":
-            return [IsAuthenticated(), CanUpdateWorkspace()]
+            return [CanUpdateWorkspace()]
 
         if self.request.method == "DELETE":
-            return [IsAuthenticated(), CanDeleteWorkspace()]
+            return [CanDeleteWorkspace()]
 
-        return [IsAuthenticated()]
+        return []
